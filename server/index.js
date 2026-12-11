@@ -35,6 +35,12 @@ app.use((req, res, next) => {
   next();
 });
 
+// Lightweight keep-alive endpoint for uptime pingers (no auth, no DB)
+app.get('/health', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ ok: true, uptime: Math.round(process.uptime()) });
+});
+
 // API: never cache; state-changing requests must be same-origin JSON (CSRF defence on top of SameSite=Strict)
 app.use('/api', (req, res, next) => {
   res.set('Cache-Control', 'no-store');
