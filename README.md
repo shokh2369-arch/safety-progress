@@ -84,3 +84,4 @@ It runs on any Node.js 22+ host (Render, Railway, Fly.io, a VPS):
 | GET | `/api/backup` | download everything as JSON |
 | POST | `/api/restore` | replace everything from a backup |
 | GET | `/api/health` | DB connectivity check |
+| GET | `/health` | Lightweight keep-alive (no DB); self-pinged when `SELF_PING_URL` / `RENDER_EXTERNAL_URL` is set |

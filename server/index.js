@@ -128,4 +128,27 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
 });
 
 await migrate();
-app.listen(PORT, () => console.log(`Safety Progress running on http://localhost:${PORT}`));
+app.listen(PORT, () => {
+  console.log(`Safety Progress running on http://localhost:${PORT}`);
+  startSelfPing();
+});
+
+// ---------------------------------------------------------------- self keep-alive
+// Pings this app's own public URL so free-tier hosts don't idle it.
+// Must be the public URL: requests to localhost don't count as traffic.
+function startSelfPing() {
+  const base = (process.env.SELF_PING_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/+$/, '');
+  if (!base) return;
+  const minutes = Math.max(1, Number(process.env.SELF_PING_MINUTES) || 10);
+  const url = `${base}/health`;
+  const ping = async () => {
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(15000) });
+      if (!r.ok) console.warn(`Self-ping ${url} -> ${r.status}`);
+    } catch (e) {
+      console.warn(`Self-ping ${url} failed: ${e.message}`);
+    }
+  };
+  setInterval(ping, minutes * 60 * 1000).unref();
+  console.log(`Self-ping enabled: ${url} every ${minutes} min`);
+}
